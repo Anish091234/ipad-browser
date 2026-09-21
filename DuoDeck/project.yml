@@ -1,0 +1,47 @@
+# XcodeGen spec for DuoDeck.
+#
+# The .xcodeproj is generated rather than committed: a project file is a merge
+# conflict waiting to happen, and this spec is readable.
+#
+#   brew install xcodegen
+#   cd DuoDeck && xcodegen generate && open DuoDeck.xcodeproj
+#
+name: DuoDeck
+options:
+  bundleIdPrefix: com.duodeck
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    # Strict concurrency is on from day one. Retrofitting it onto a codebase
+    # with a core running on its own thread is considerably worse than
+    # starting with it.
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  DuoDeck:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    info:
+      path: Resources/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.duodeck.app
+        PRODUCT_NAME: DuoDeck
+        INFOPLIST_FILE: Resources/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # Gates every use of the iOS 27.1 Duo APIs (ArrangementView,
+        # onHingeChange, reservedRegions). Requires Xcode 27.1 or newer.
+        # Remove this flag to build with an older toolchain: the app still
+        # compiles and runs, it just stacks the two halves itself instead of
+        # letting the system arrange them around the fold.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: DUODECK_DUO_SDK
+        # The Duo APIs are weak-linked behind #available, so the app runs on
+        # iOS 26 devices with no hinge.
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
